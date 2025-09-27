@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <section th:fragment="products" class="content-section">
+        <div class="section-header">
+            <h2><i class="fas fa-box"></i> Productos</h2>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#productModal" 
+                    onclick="limpiarFormulario()">
+                <i class="fas fa-plus"></i> Nuevo Producto
+            </button>
+        </div>
+
+        <!-- Mensajes de éxito/error -->
+        <div th:if="${success != null}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${success}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${error != null}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <table class="table table-hover">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Imagen</th>
+                <th>Categoría</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${productos}">
+                <td th:text="${p.id}">1</td>
+                <td th:text="${p.nombre}">Producto</td>
+                <td th:text="${p.descripcion}">Descripción</td>
+                <td>
+                    <img th:if="${p.imagen != null and p.imagen != ''}" th:src="@{/images/__${p.imagen}__}" alt="Imagen"
+                         style="height:40px;width:auto;" onerror="this.style.display='none'">
+                    <span th:if="${p.imagen == null or p.imagen == ''}">Sin imagen</span>
+                </td>
+                <td th:text="${p.categoria?.nombre}">Categoría</td>
+                <td>
+                   
+                        <i class="fas fa-edit"></i> Editar
+                    </button>
+                    <a th:href="@{/admin/productos/eliminar/{id}(id=${p.id})}"
+                       class="btn btn-sm btn-danger" onclick="return confirm('¿Eliminar este producto?')">
+                        <i class="fas fa-trash"></i> Eliminar
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <script th:inline="javascript">
+        function limpiarFormulario() {
+            document.getElementById('productId').value = '';
+            document.getElementById('productName').value = '';
+            document.getElementById('productDescription').value = '';
+            document.getElementById('productCategory').value = '';
+            document.getElementById('productImage').value = '';
+            document.getElementById('productModalTitle').textContent = 'Nuevo Producto';
+        }
+
+        function editarProducto(id) {
+            fetch('/admin/productos/editar/' + id)
+                .then(response => response.json())
+                .then(producto => {
+                    document.getElementById('productId').value = producto.id;
+                    document.getElementById('productName').value = producto.nombre;
+                    document.getElementById('productDescription').value = producto.descripcion;
+                    document.getElementById('productCategory').value = producto.categoria.id;
+                    document.getElementById('productModalTitle').textContent = 'Editar Producto';
+                    
+                    // Mostrar el modal
+                    var modal = new bootstrap.Modal(document.getElementById('productModal'));
+                    modal.show();
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        // Vista previa de imagen
+        document.getElementById('productImage')?.addEventListener('change', function(e) {
+            const preview = document.getElementById('productImagePreview');
+            if (this.files && this.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = '<img src="' + e.target.result + '" style="max-height: 200px; max-width: 100%;">';
+                }
+                reader.readAsDataURL(this.files[0]);
+            }
+        });
+    </script>
+</body>
+</html>

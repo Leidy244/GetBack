@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+    <section th:fragment="modals">
+        <!-- Modal Único para Productos (Nuevo/Editar) -->
+        <div class="modal fade" id="productModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <form id="productForm" th:action="@{/admin/productos/guardar}" method="post" 
+                      class="modal-content" enctype="multipart/form-data">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="productModalTitle">Nuevo Producto</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" name="id" id="productId">
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Nombre del Producto *</label>
+                                    <input type="text" name="nombre" id="productName" class="form-control" 
+                                           placeholder="Ingrese el nombre del producto" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Descripción</label>
+                                    <textarea name="descripcion" id="productDescription" class="form-control" 
+                                              rows="4" placeholder="Descripción del producto"></textarea>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Categoría *</label>
+                                    <select name="categoria.id" id="productCategory" class="form-select" required>
+                                        <option value="">Seleccionar categoría</option>
+                                        <option th:each="categoria : ${categorias}" 
+                                                th:value="${categoria.id}"
+                                                th:text="${categoria.nombre}">
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Imagen del Producto</label>
+                                    <input type="file" name="imagenFile" class="form-control" 
+                                           id="productImage" accept="image/*">
+                                    <small class="text-muted">Formatos: JPG, PNG, GIF, WebP (Máx. 5MB)</small>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label">Vista Previa</label>
+                                    <div class="border rounded p-3 text-center" id="productImagePreview">
+                                        <span class="text-muted">La imagen aparecerá aquí</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Imagen actual (solo en edición) -->
+                                <div class="mb-3" id="currentImageSection" style="display: none;">
+                                    <label class="form-label">Imagen Actual</label>
+                                    <div class="current-image text-center">
+                                        <img id="currentProductImage" alt="Imagen actual" 
+                                             style="max-height: 150px; max-width: 100%;" class="rounded">
+                                        <div class="mt-2">
+                                            <small class="text-muted">Esta imagen se mantendrá si no selecciona una nueva</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Guardar Producto
+                        </button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times"></i> Cancelar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+	<section th:fragment="eventModal">
+	    <div class="modal fade" id="eventModal" tabindex="-1">
+	        <div class="modal-dialog modal-lg">
+	            <form th:action="@{/admin/eventos/guardar}" method="post"
+	                  class="modal-content" enctype="multipart/form-data">
+	                <div class="modal-header">
+	                    <h5 class="modal-title"
+	                        th:text="${evento.id} == null ? 'Nuevo Evento' : 'Editar Evento'"></h5>
+	                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+	                </div>
+	                <div class="modal-body">
+	                    <input type="hidden" name="id" th:value="${evento.id}">
+
+	                    <!-- Nombre -->
+	                    <div class="mb-3">
+	                        <label class="form-label">Nombre *</label>
+	                        <input type="text" name="nombre" class="form-control"
+	                               th:value="${evento.nombre}" required>
+	                    </div>
+
+	                    <!-- Descripción -->
+	                    <div class="mb-3">
+	                        <label class="form-label">Descripción</label>
+	                        <textarea name="descripcion" class="form-control"
+	                                  rows="3" th:text="${evento.descripcion}"></textarea>
+	                    </div>
+
+	                    <!-- Fecha inicio -->
+	                    <div class="mb-3">
+	                        <label class="form-label">Fecha inicio *</label>
+	                        <input type="date" name="fechaInicio" class="form-control"
+	                               th:value="${evento.fechaInicio}" required>
+	                    </div>
+
+	                    <!-- Fecha final -->
+	                    <div class="mb-3">
+	                        <label class="form-label">Fecha final *</label>
+	                        <input type="date" name="fechaFinal" class="form-control"
+	                               th:value="${evento.fechaFinal}" required>
+	                    </div>
+
+	                    <!-- Imagen -->
+	                    <div class="mb-3">
+	                        <label class="form-label">Imagen</label>
+	                        <input type="file" name="imagenFile" class="form-control" accept="image/*">
+
+	                        <!-- Vista previa si existe -->
+	                        <div th:if="${evento.imagen}">
+	                            <small class="text-muted">Imagen actual:</small><br>
+	                            <img th:src="@{${evento.imagen}}" style="max-height: 120px;">
+	                        </div>
+	                    </div>
+	                </div>
+
+	                <div class="modal-footer">
+	                    <button type="submit" class="btn btn-primary">
+	                        <i class="fas fa-save"></i> Guardar
+	                    </button>
+	                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+	                        <i class="fas fa-times"></i> Cancelar
+	                    </button>
+	                </div>
+	            </form>
+	        </div>
+	    </div>
+	</section>
+	<section th:fragment="userModal">
+	    <div class="modal fade" id="userModal" tabindex="-1">
+	        <div class="modal-dialog modal-lg">
+	            <form th:action="@{/admin/usuarios/guardar}" method="post" class="modal-content">
+	                <div class="modal-header">
+	                    <h5 class="modal-title"
+	                        th:text="${usuario.id} == null ? 'Nuevo Usuario' : 'Editar Usuario'"></h5>
+	                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+	                </div>
+
+	                <div class="modal-body">
+	                    <input type="hidden" name="id" th:value="${usuario.id}">
+
+	                    <!-- Nombre y Apellido -->
+	                    <div class="row">
+	                        <div class="col-md-6 mb-3">
+	                            <label class="form-label">Nombre *</label>
+	                            <input type="text" name="nombre" class="form-control"
+	                                   th:value="${usuario.nombre}" required>
+	                        </div>
+	                        <div class="col-md-6 mb-3">
+	                            <label class="form-label">Apellido *</label>
+	                            <input type="text" name="apellido" class="form-control"
+	                                   th:value="${usuario.apellido}" required>
+	                        </div>
+	                    </div>
+
+	                    <!-- Correo y Clave -->
+	                    <div class="row">
+	                        <div class="col-md-6 mb-3">
+	                            <label class="form-label">Correo *</label>
+	                            <input type="email" name="correo" class="form-control"
+	                                   th:value="${usuario.correo}" required>
+	                        </div>
+	                        <div class="col-md-6 mb-3">
+	                            <label class="form-label">Clave *</label>
+	                            <input type="password" name="clave" class="form-control"
+	                                   th:value="${usuario.clave}" required>
+	                        </div>
+	                    </div>
+
+	                    <!-- Teléfono y Dirección -->
+	                    <div class="row">
+	                        <div class="col-md-6 mb-3">
+	                            <label class="form-label">Teléfono</label>
+	                            <input type="text" name="telefono" class="form-control"
+	                                   th:value="${usuario.telefono}">
+	                        </div>
+	                        <div class="col-md-6 mb-3">
+	                            <label class="form-label">Dirección</label>
+	                            <input type="text" name="direccion" class="form-control"
+	                                   th:value="${usuario.direccion}">
+	                        </div>
+	                    </div>
+
+	                    <!-- Rol y Estado -->
+	                    <div class="row">
+	                        <div class="col-md-6 mb-3">
+	                            <label class="form-label">Rol *</label>
+	                            <select name="rol.id" class="form-select" required>
+	                                <option th:each="r : ${roles}" th:value="${r.id}" th:text="${r.nombre}"
+	                                        th:selected="${usuario.rol != null and usuario.rol.id == r.id}">
+	                                </option>
+	                            </select>
+	                        </div>
+	                        <div class="col-md-6 mb-3">
+	                            <label class="form-label">Estado *</label>
+	                            <select name="estado.id" class="form-select" required>
+	                                <option th:each="e : ${estados}" th:value="${e.id}" th:text="${e.nombre}"
+	                                        th:selected="${usuario.estado != null and usuario.estado.id == e.id}">
+	                                </option>
+	                            </select>
+	                        </div>
+	                    </div>
+	                </div>
+
+	                <!-- Footer -->
+	                <div class="modal-footer">
+	                    <button type="submit" class="btn btn-primary">
+	                        <i class="fas fa-save"></i> Guardar
+	                    </button>
+	                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+	                        <i class="fas fa-times"></i> Cancelar
+	                    </button>
+	                </div>
+	            </form>
+	        </div>
+	    </div>
+	</section>
+
+	
+</body>
+</html>
