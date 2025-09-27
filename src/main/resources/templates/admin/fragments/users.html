@@ -1,85 +1,88 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <body>
-	<div th:fragment="users">
-	    <section id="users" class="content-section">
-	        <div class="section-header">
-	            <h1><i class="fas fa-users"></i> Gestión de Usuarios</h1>
-	        </div>
+	<div th:fragment="users" class="users">
+		<section id="users" class="content-section">
+			<div class="section-header">
+				<h1><i class="fas fa-users"></i> Gestión de Usuarios</h1>
+			</div>
 
-	        <div class="content-card">
-	            <div class="card-header">
-	                <h2><i class="fas fa-list"></i> Lista de Usuarios</h2>
-	                <!-- Botón para abrir modal vacío (nuevo usuario) -->
-	                <form th:action="@{/usuarios/guardar}" method="post">
-	                    <input type="hidden" name="id">
-	                    <button type="submit" class="btn-primary btn-sm">
-	                        <i class="fas fa-user-plus"></i> Nuevo Usuario
-	                    </button>
-	                </form>
-	            </div>
+			<div class="content-card">
+				<div class="card-header">
+					<h2><i class="fas fa-list"></i> Lista de Usuarios</h2>
+					<!-- Botón para abrir modal vacío (nuevo usuario) -->
+					<form th:action="@{/usuarios/guardar}" method="post">
+						<input type="hidden" name="id">
+						<button type="submit" class="btn-primary btn-sm">
+							<i class="fas fa-user-plus"></i> Nuevo Usuario
+						</button>
+					</form>
+				</div>
 
-	            <div class="card-body">
-	                <table class="data-table">
-	                    <thead>
-	                        <tr>
-	                            <th>ID</th>
-	                            <th>Nombre</th>
-	                            <th>Apellido</th>
-	                            <th>Correo</th>
-	                            <th>Rol</th>
-	                            <th>Estado</th>
-	                            <th>Acciones</th>
-	                        </tr>
-	                    </thead>
-	                    <tbody>
-	                        <tr th:each="u : ${usuarios}">
-	                            <td th:text="${u.id}"></td>
-	                            <td th:text="${u.nombre}"></td>
-	                            <td th:text="${u.apellido}"></td>
-	                            <td th:text="${u.correo}"></td>
-	                            <td th:text="${u.rol}"></td>
-	                            <td th:text="${u.estado}"></td>
-	                            <td>
-	                                <!-- Editar -->
-	                                <a th:href="@{/usuarios/editar/{id}(id=${u.id})}" class="btn-warning btn-sm">
-	                                    <i class="fas fa-edit"></i>
-	                                </a>
+				<div class="card-body">
+					<table class="data-table">
+						<thead>
+							<tr>
+								<th>ID</th>
+								<th>Nombre</th>
+								<th>Apellido</th>
+								<th>Correo</th>
+								<th>Rol</th>
+								<th>Estado</th>
+								<th>Acciones</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="u : ${usuarios}">
+								<td th:text="${u.id}"></td>
+								<td th:text="${u.nombre}"></td>
+								<td th:text="${u.apellido}"></td>
+								<td th:text="${u.correo}"></td>
+								<td th:text="${u.rol}"></td>
+								<td th:text="${u.estado}"></td>
+								<td>
+									<!-- Editar -->
+									<a th:href="@{/usuarios/editar/{id}(id=${u.id})}" class="btn-warning btn-sm">
+										<i class="fas fa-edit"></i>
+									</a>
 
-	                                <!-- Activar / Desactivar -->
-	                                <form th:action="@{/usuarios/desactivar/{id}(id=${u.id})}" method="post" style="display:inline;" 
-	                                      th:if="${u.estado == 'ACTIVO'}">
-	                                    <button type="submit" class="btn-secondary btn-sm">Desactivar</button>
-	                                </form>
-	                                <form th:action="@{/usuarios/activar/{id}(id=${u.id})}" method="post" style="display:inline;" 
-	                                      th:if="${u.estado == 'INACTIVO'}">
-	                                    <button type="submit" class="btn-success btn-sm">Activar</button>
-	                                </form>
+									<!-- Activar / Desactivar -->
+									<form th:action="@{/usuarios/desactivar/{id}(id=${u.id})}" method="post"
+										style="display:inline;" th:if="${u.estado == 'ACTIVO'}">
+										<button type="submit" class="btn-secondary btn-sm">Desactivar</button>
+									</form>
+									<form th:action="@{/usuarios/activar/{id}(id=${u.id})}" method="post"
+										style="display:inline;" th:if="${u.estado == 'INACTIVO'}">
+										<button type="submit" class="btn-success btn-sm">Activar</button>
+									</form>
 
-	                                <!-- Eliminar -->
-	                                <form th:action="@{/usuarios/eliminar/{id}(id=${u.id})}" method="post" style="display:inline;">
-	                                    <button type="submit" class="btn-danger btn-sm" 
-	                                            onclick="return confirm('¿Seguro que deseas eliminar este usuario?');">
-	                                        <i class="fas fa-trash"></i>
-	                                    </button>
-	                                </form>
-	                            </td>
-	                        </tr>
+									<!-- Eliminar -->
+									<form th:action="@{/usuarios/eliminar/{id}(id=${u.id})}" method="post"
+										style="display:inline;">
+										<button type="submit" class="btn-danger btn-sm"
+											onclick="return confirm('¿Seguro que deseas eliminar este usuario?');">
+											<i class="fas fa-trash"></i>
+										</button>
+									</form>
+								</td>
+							</tr>
 
-	                        <tr th:if="${usuarios == null or usuarios.isEmpty()}">
-	                            <td colspan="7" class="text-center">
-	                                <div class="empty-section">
-	                                    <i class="fas fa-users fa-2x"></i>
-	                                    <h3>No hay usuarios registrados</h3>
-	                                    <p>Utilice el botón "Nuevo Usuario" para agregar usuarios.</p>
-	                                </div>
-	                            </td>
-	                        </tr>
-	                    </tbody>
-	                </table>
-	            </div>
-	        </div>
-	    </section>
+							<tr th:if="${usuarios == null or usuarios.isEmpty()}">
+								<td colspan="7" class="text-center">
+									<div class="empty-section">
+										<i class="fas fa-users fa-2x"></i>
+										<h3>No hay usuarios registrados</h3>
+										<p>Utilice el botón "Nuevo Usuario" para agregar usuarios.</p>
+									</div>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</section>
 	</div>
 </body>
+
 </html>
